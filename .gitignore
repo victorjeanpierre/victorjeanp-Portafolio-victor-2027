@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+.env.local
+*.tsbuildinfo
+.vercel
+.env*
+test-results/
+playwright-report/

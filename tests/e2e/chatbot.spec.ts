@@ -1,0 +1,174 @@
+import { expect, test } from "@playwright/test";
+
+const liveLlm = process.env.PLAYWRIGHT_LIVE_LLM === "1";
+const generatedAnswer =
+  "Victor aporta más de cuatro años de experiencia en QA y trabaja con aplicaciones del sector financiero. Su enfoque combina automatización de pruebas, análisis de riesgo y accesibilidad.";
+const fallbackAnswer =
+  "No encuentro esa información verificada en el portafolio. Puedo responder sobre su perfil, experiencia, herramientas, formación y contacto.";
+const hiringAnswer =
+  "Victor puede aportar más de cuatro años de experiencia en QA, automatización para API, web y móvil, y experiencia actual en el sector financiero. Su enfoque prioriza el riesgo del negocio, pruebas mantenibles, accesibilidad y colaboración con desarrollo y producto.";
+
+test.beforeEach(async ({ page }) => {
+  await page.request.post("/__test/reset");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Abrir asistente de Victor" }).click();
+});
+
+test("responde un chip con la respuesta predefinida sin llamar al LLM", async ({
+  page,
+}) => {
+  const question = "¿Cómo automatiza pruebas de API, web y móvil?";
+  const conversation = page.getByRole("log", {
+    name: "Conversación con el asistente",
+  });
+
+  await page.getByRole("button", { name: question, exact: true }).click();
+
+  await expect(
+    conversation.getByText(
+      "Para API utiliza Karate DSL y Postman; para web, Playwright, Selenium, Cucumber y Page Object Model; y para móvil, Appium y XCUITest con dispositivos físicos y device farms.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(conversation.getByText("Respuesta predefinida")).toBeVisible();
+
+  const status = await page.request.get("/__test/status").then((response) =>
+    response.json(),
+  );
+  expect(status.calls).toBe(0);
+});
+
+test("responde una solicitud de contratación con hechos del portafolio", async ({
+  page,
+}) => {
+  const conversation = page.getByRole("log", {
+    name: "Conversación con el asistente",
+  });
+
+  await page
+    .getByRole("textbox", { name: "Escribe una pregunta" })
+    .fill("convénceme de contratar a Victor");
+  await page.getByRole("button", { name: "Enviar pregunta" }).click();
+
+  await expect(conversation.getByText(hiringAnswer, { exact: true })).toBeVisible();
+  await expect(conversation.getByText("Respuesta predefinida")).toBeVisible();
+
+  const status = await page.request.get("/__test/status").then((response) =>
+    response.json(),
+  );
+  expect(status.calls).toBe(0);
+});
+
+test("envía una pregunta abierta al LLM y muestra su respuesta", async ({
+  page,
+}) => {
+  const question = "Que puede aportar Victor a un equipo QA financiero?";
+  const conversation = page.getByRole("log", {
+    name: "Conversación con el asistente",
+  });
+
+  await page.getByRole("textbox", { name: "Escribe una pregunta" }).fill(question);
+  await page.getByRole("button", { name: "Enviar pregunta" }).click();
+
+  if (liveLlm) {
+    const outcome = await Promise.race([
+      conversation
+        .getByText("LLM · hechos verificados", { exact: true })
+        .waitFor({ state: "visible", timeout: 30_000 })
+        .then(() => "respuesta LLM fundamentada"),
+      conversation
+        .getByText("Respuesta del LLM", { exact: true })
+        .waitFor({ state: "visible", timeout: 30_000 })
+        .then(() => "respuesta LLM generada"),
+      conversation
+        .getByText("Respuesta de reserva", { exact: true })
+        .waitFor({ state: "visible", timeout: 30_000 })
+        .then(async () => `fallback: ${await conversation.innerText()}`),
+      page
+        .getByRole("alert")
+        .waitFor({ state: "visible", timeout: 30_000 })
+        .then(async () => `error del endpoint: ${await page.getByRole("alert").innerText()}`),
+    ]);
+    expect(outcome, `Resultado de la prueba real: ${outcome}`).toMatch(
+      /^respuesta LLM (fundamentada|generada)$/,
+    );
+    await expect(conversation.getByText(fallbackAnswer, { exact: true })).toHaveCount(0);
+  } else {
+    await expect(conversation.getByText("Respuesta del LLM", { exact: true })).toBeVisible();
+    await expect(conversation.getByText(generatedAnswer, { exact: true })).toBeVisible();
+  }
+
+  const status = await page.request.get("/__test/status").then((response) =>
+    response.json(),
+  );
+  expect(status.calls).toBe(1);
+  expect(status.lastRequest.question).toBe(question);
+  expect(status.requests[0].models.length).toBeLessThanOrEqual(3);
+});
+
+test("acepta JSON en bloque y referencias de evidencia numéricas como texto", async ({
+  page,
+}) => {
+  test.skip(liveLlm, "Este caso requiere el formato alternativo simulado.");
+
+  const conversation = page.getByRole("log", {
+    name: "Conversación con el asistente",
+  });
+
+  await page
+    .getByRole("textbox", { name: "Escribe una pregunta" })
+    .fill("prueba formato alternativo");
+  await page.getByRole("button", { name: "Enviar pregunta" }).click();
+
+  await expect(conversation.getByText(generatedAnswer, { exact: true })).toBeVisible();
+  await expect(
+    conversation.getByText("LLM · hechos verificados", { exact: true }),
+  ).toBeVisible();
+});
+
+test("extrae la respuesta de contenido de texto envuelto en un objeto", async ({
+  page,
+}) => {
+  test.skip(liveLlm, "Este caso requiere la respuesta de contenido simulada.");
+
+  const conversation = page.getByRole("log", {
+    name: "Conversación con el asistente",
+  });
+  const question = "prueba contenido como objeto";
+
+  await page.getByRole("textbox", { name: "Escribe una pregunta" }).fill(question);
+  await page.getByRole("button", { name: "Enviar pregunta" }).click();
+
+  await expect(conversation.getByText(generatedAnswer, { exact: true })).toBeVisible();
+  await expect(
+    conversation.getByText("LLM · hechos verificados", { exact: true }),
+  ).toBeVisible();
+
+  const status = await page.request.get("/__test/status").then((response) =>
+    response.json(),
+  );
+  expect(status.calls).toBe(1);
+});
+
+test("descarta respuestas del modelo sin referencias verificables", async ({
+  page,
+}) => {
+  test.skip(liveLlm, "Este caso requiere la respuesta inválida simulada.");
+
+  const conversation = page.getByRole("log", {
+    name: "Conversación con el asistente",
+  });
+
+  await page
+    .getByRole("textbox", { name: "Escribe una pregunta" })
+    .fill("prueba sin evidencia");
+  await page.getByRole("button", { name: "Enviar pregunta" }).click();
+
+  await expect(conversation.getByText(fallbackAnswer, { exact: true })).toBeVisible();
+  await expect(
+    conversation.getByText("Respuesta de reserva", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    conversation.getByText("Afirmación inventada sin respaldo.", { exact: true }),
+  ).toHaveCount(0);
+});

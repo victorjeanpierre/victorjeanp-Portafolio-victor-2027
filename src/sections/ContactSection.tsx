@@ -97,13 +97,31 @@ export function ContactSection() {
     setIsSending(true);
     setSubmissionStatus(null);
 
+    const openEmailClient = () => {
+      const subject = encodeURIComponent(`Contacto desde el portafolio - ${name}`);
+      const body = encodeURIComponent(
+        `Nombre: ${name}\nCorreo: ${senderEmail}\n\n${message}`,
+      );
+      window.location.assign(
+        `mailto:${contact.email}?subject=${subject}&body=${body}`,
+      );
+    };
+
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email: senderEmail, message, website }),
       });
-      const result: unknown = await response.json();
+      const responseText = await response.text();
+      let result: unknown = null;
+      if (responseText) {
+        try {
+          result = JSON.parse(responseText) as unknown;
+        } catch {
+          result = null;
+        }
+      }
 
       if (!response.ok) {
         const errorMessage =
@@ -113,6 +131,14 @@ export function ContactSection() {
           typeof result.error === "string"
             ? result.error
             : "No se pudo enviar el mensaje. Inténtalo más tarde.";
+        if (response.status === 404 || response.status === 502 || response.status === 503) {
+          openEmailClient();
+          setSubmissionStatus({
+            severity: "success",
+            message: "Se abrió tu aplicación de correo con el mensaje preparado.",
+          });
+          return;
+        }
         setSubmissionStatus({ severity: "error", message: errorMessage });
         return;
       }
@@ -131,13 +157,11 @@ export function ContactSection() {
         severity: "success",
         message: "Mensaje aceptado para envío. Gracias por escribirme.",
       });
-    } catch (requestError) {
+    } catch {
+      openEmailClient();
       setSubmissionStatus({
-        severity: "error",
-        message:
-          requestError instanceof Error
-            ? requestError.message
-            : "No se pudo conectar con el servicio de correo. Inténtalo más tarde.",
+        severity: "success",
+        message: "Se abrió tu aplicación de correo con el mensaje preparado.",
       });
     } finally {
       setIsSending(false);

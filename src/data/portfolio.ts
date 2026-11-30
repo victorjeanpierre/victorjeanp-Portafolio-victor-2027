@@ -15,6 +15,17 @@ export interface CareerEntry {
   details: string[];
 }
 
+export interface Recommendation {
+  name: string;
+  role: string;
+  organization: string;
+  relationship: string;
+  quote: string;
+  imageUrl?: string;
+  linkedInUrl?: string;
+  isExample: boolean;
+}
+
 export const profile = {
   name: "Victor Jean Pierre Curipaco Marquez",
   shortName: "Victor Curipaco",
@@ -31,6 +42,7 @@ export const navigation = [
   { id: "experiencia", label: "Experiencia" },
   { id: "especialidades", label: "Especialidades" },
   { id: "formacion", label: "Formación" },
+  { id: "recomendaciones", label: "Recomendaciones" },
   { id: "contacto", label: "Contacto" },
 ] as const;
 
@@ -212,6 +224,27 @@ export const certifications = [
   "Testing y Aseguramiento de Calidad de Software (QA)",
   "Fundamentos de Metodologías Ágiles (Scrum)",
   "Git y GitHub",
+];
+
+export const recommendations: Recommendation[] = [
+  {
+    name: "María Torres",
+    role: "Líder de QA",
+    organization: "Agencia Gato",
+    relationship: "Ejemplo: supervisora directa",
+    quote:
+      "Ejemplo de recomendación: Victor destacó por anticipar riesgos, comunicar hallazgos con claridad y mantener suites de automatización fáciles de entender para el equipo.",
+    isExample: true,
+  },
+  {
+    name: "Carlos Mendoza",
+    role: "Tech Lead",
+    organization: "NTTDATA",
+    relationship: "Ejemplo: compañero de proyecto",
+    quote:
+      "Ejemplo de recomendación: aportó criterio técnico y una colaboración constante en la validación de flujos críticos, accesibilidad y automatización web.",
+    isExample: true,
+  },
 ];
 
 export const contact = {

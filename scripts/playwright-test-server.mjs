@@ -179,6 +179,31 @@ const server = createHttpServer(async (request, response) => {
     return;
   }
 
+  if (url.pathname === "/api/contact" && request.method === "POST") {
+    try {
+      const body = await readJsonBody(request);
+      if (
+        body &&
+        typeof body.name === "string" &&
+        typeof body.email === "string" &&
+        typeof body.message === "string"
+      ) {
+        response.statusCode = 200;
+        response.setHeader("Content-Type", "application/json");
+        response.end(JSON.stringify({ ok: true }));
+      } else {
+        response.statusCode = 400;
+        response.setHeader("Content-Type", "application/json");
+        response.end(JSON.stringify({ error: "Revisa los datos e inténtalo nuevamente." }));
+      }
+    } catch {
+      response.statusCode = 400;
+      response.setHeader("Content-Type", "application/json");
+      response.end(JSON.stringify({ error: "La solicitud no tiene un formato válido." }));
+    }
+    return;
+  }
+
   vite.middlewares(request, response);
 });
 

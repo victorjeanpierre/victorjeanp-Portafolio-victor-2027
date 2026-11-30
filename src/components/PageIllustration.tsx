@@ -5,6 +5,7 @@ import {
   ContactMailOutlined,
   DevicesOutlined,
   FactCheckOutlined,
+  FormatQuoteOutlined,
   MenuBookOutlined,
   SchoolOutlined,
   TimelineOutlined,
@@ -13,7 +14,12 @@ import {
 import { Box } from "@mui/material";
 import type { ReactNode } from "react";
 
-type IllustrationKind = "experience" | "expertise" | "education" | "contact";
+type IllustrationKind =
+  | "experience"
+  | "expertise"
+  | "education"
+  | "recommendations"
+  | "contact";
 
 const illustrations: Record<
   IllustrationKind,
@@ -33,6 +39,9 @@ const illustrations: Record<
     primary: <SchoolOutlined />,
     first: <MenuBookOutlined />,
     second: <WorkspacePremiumOutlined />,
+  },
+  recommendations: {
+    primary: <FormatQuoteOutlined />,
   },
   contact: {
     primary: <ContactMailOutlined />,

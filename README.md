@@ -29,6 +29,34 @@ VITE_CONTACT_PHONE=+51XXXXXXXXX
 VITE_LINKEDIN_URL=https://www.linkedin.com/in/tu-perfil/
 ```
 
+## Cómo subir recomendaciones reales
+
+Las recomendaciones visibles actualmente son ejemplos y se pueden identificar por la etiqueta **“Ejemplo ilustrativo”**.
+
+Edita el arreglo `recommendations` en `src/data/portfolio.ts`. Usa el siguiente formato y reemplaza únicamente los ejemplos ficticios:
+
+```ts
+{
+  name: "Nombre y apellido de la persona",
+  role: "Cargo verificado",
+  organization: "Empresa u organización",
+  relationship: "Ejemplo: jefe directo en NTTDATA",
+  quote: "Texto aprobado por la persona que recomienda.",
+  imageUrl: "https://ejemplo.com/fotos/persona.jpg",
+  linkedInUrl: "https://www.linkedin.com/in/perfil-verificado/",
+  isExample: false,
+}
+```
+
+- Pide permiso antes de publicar el nombre, foto, cargo o recomendación.
+- Mantén `isExample: true` mientras no exista una recomendación real verificable.
+- Para quitar un ejemplo, elimina su objeto completo del arreglo `recommendations`.
+- Para agregar otro perfil, copia otro objeto dentro del arreglo y coloca una coma entre objetos.
+- Para mostrar una foto, agrega `imageUrl` con una URL pública aprobada por la persona. LinkedIn no permite extraer automáticamente la foto de un perfil en la mayoría de los casos por privacidad y autenticación; primero carga la foto a un CDN o repositorio público con autorización.
+- La fotografía puede guardarse en `public/images/recommendations/` y referirse como `/images/recommendations/nombre.jpg`.
+- Si una persona no desea publicar su LinkedIn, elimina la propiedad `linkedInUrl`.
+- No publiques una recomendación como real si no existe confirmación directa de quien la escribió.
+
 ## Envío de mensajes y chatbot
 
 El proyecto incluye funciones serverless en `api/` para enviar el formulario mediante Resend y responder preguntas del chatbot. Despliega el proyecto en Vercel y configura estas variables en **Project Settings → Environment Variables**:
@@ -58,6 +86,8 @@ OPENROUTER_MODEL=google/gemma-4-26b-a4b-it:free
 ```
 
 Verifica el dominio remitente en Resend antes de configurar `CONTACT_FROM_EMAIL`. `RESEND_API_KEY` y `OPENROUTER_API_KEY` son secretos de servidor: no los guardes en variables `VITE_*`, ni los compartas en el chat o en el repositorio. El formulario confirma el envío solo cuando Resend lo acepta. Los chips sugeridos del chatbot tienen respuestas predefinidas y funcionan sin OpenRouter; las preguntas abiertas requieren `OPENROUTER_API_KEY`. Para estas preguntas, el LLM puede sintetizar una respuesta basada en hechos aprobados por el portafolio; el endpoint valida referencias a esos hechos y usa una respuesta de reserva si no hay evidencia. Esto reduce alucinaciones, aunque ningún LLM puede garantizar riesgo cero.
+
+Si el servicio automático no está configurado o no responde, el formulario abre la aplicación de correo del usuario con el nombre, correo y mensaje prellenados. Esto permite enviar el contacto sin perder los datos mientras se configura Resend.
 
 Para desarrollar con las funciones API localmente, configura el proyecto con Vercel CLI una vez:
 

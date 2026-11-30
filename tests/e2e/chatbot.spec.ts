@@ -172,3 +172,39 @@ test("descarta respuestas del modelo sin referencias verificables", async ({
     conversation.getByText("Afirmación inventada sin respaldo.", { exact: true }),
   ).toHaveCount(0);
 });
+
+test("envía el formulario de contacto a la API", async ({ page }) => {
+  await page.getByRole("button", { name: "Cerrar chat", exact: true }).click();
+  await page.getByRole("tab", { name: "Contacto", exact: true }).click();
+
+  await page.getByRole("textbox", { name: "Nombre", exact: true }).fill("Ana Ruiz");
+  await page
+    .getByRole("textbox", { name: "Correo electrónico", exact: true })
+    .fill("ana@example.com");
+  await page
+    .getByRole("textbox", { name: "Mensaje", exact: true })
+    .fill("Me interesa conversar sobre una vacante QA.");
+  await page.getByRole("button", { name: "Enviar mensaje", exact: true }).click();
+
+  await expect(
+    page.getByRole("status").getByText(
+      "Mensaje aceptado para envío. Gracias por escribirme.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+});
+
+test("muestra las recomendaciones como ejemplos ilustrativos", async ({ page }) => {
+  await page.getByRole("button", { name: "Cerrar chat", exact: true }).click();
+  await page
+    .getByRole("tab", { name: "Recomendaciones", exact: true })
+    .click();
+
+  await expect(
+    page.getByText(
+      "Los perfiles y recomendaciones visibles actualmente son ejemplos ilustrativos y no representan opiniones reales.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(page.getByText("Ejemplo ilustrativo", { exact: true })).toHaveCount(2);
+});

@@ -6,6 +6,8 @@ import {
   Container,
   Drawer,
   IconButton,
+  Menu,
+  MenuItem,
   Stack,
   Tab,
   Tabs,
@@ -14,8 +16,11 @@ import {
 } from "@mui/material";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import ExpandMoreRounded from "@mui/icons-material/ExpandMoreRounded";
 import { MoleculeGraphic } from "./MoleculeGraphic";
 import { navigation, profile, type PortfolioView } from "../data/portfolio";
+
+const secondaryViewIds: PortfolioView[] = ["formacion", "certificaciones", "cv"];
 
 interface SiteHeaderProps {
   activeView: PortfolioView;
@@ -24,6 +29,15 @@ interface SiteHeaderProps {
 
 export function SiteHeader({ activeView, onNavigate }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [moreAnchor, setMoreAnchor] = useState<HTMLElement | null>(null);
+  const primaryNavigation = navigation.filter(
+    (item) => !secondaryViewIds.includes(item.id),
+  );
+  const secondaryNavigation = navigation.filter((item) =>
+    secondaryViewIds.includes(item.id),
+  );
+  const moreMenuOpen = Boolean(moreAnchor);
+  const isSecondaryView = secondaryViewIds.includes(activeView);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -90,19 +104,18 @@ export function SiteHeader({ activeView, onNavigate }: SiteHeaderProps) {
           <Box
             component="nav"
             aria-label="Navegación por vistas"
-            sx={{ display: { xs: "none", md: "block" } }}
+            sx={{
+              display: { xs: "none", md: "flex" },
+              alignItems: "center",
+              minWidth: 0,
+            }}
           >
             <Tabs
-              value={activeView}
+              value={isSecondaryView ? false : activeView}
               onChange={(_, view: PortfolioView) => onNavigate(view)}
-              variant="scrollable"
-              scrollButtons="auto"
-              selectionFollowsFocus={false}
-              aria-label="Pestañas del portafolio"
-              textColor="primary"
-              indicatorColor="primary"
               sx={{
-                minHeight: 48,
+                flex: 1,
+                minWidth: 0,
                 "& .MuiTab-root": {
                   minWidth: 0,
                   minHeight: 48,
@@ -110,8 +123,12 @@ export function SiteHeader({ activeView, onNavigate }: SiteHeaderProps) {
                   fontWeight: 600,
                 },
               }}
+              selectionFollowsFocus={false}
+              aria-label="Pestañas del portafolio"
+              textColor="primary"
+              indicatorColor="primary"
             >
-              {navigation.map((item) => (
+              {primaryNavigation.map((item) => (
                 <Tab
                   key={item.id}
                   id={`tab-${item.id}`}
@@ -121,6 +138,45 @@ export function SiteHeader({ activeView, onNavigate }: SiteHeaderProps) {
                 />
               ))}
             </Tabs>
+            <Button
+              id="more-navigation-button"
+              type="button"
+              aria-controls={moreMenuOpen ? "more-navigation-menu" : undefined}
+              aria-haspopup="menu"
+              aria-expanded={moreMenuOpen}
+              endIcon={<ExpandMoreRounded />}
+              onClick={(event) => setMoreAnchor(event.currentTarget)}
+              sx={{
+                minWidth: 0,
+                minHeight: 48,
+                px: 1.25,
+                color: "primary.main",
+                fontWeight: 600,
+                bgcolor: isSecondaryView ? "action.selected" : "transparent",
+              }}
+            >
+              Más
+            </Button>
+            <Menu
+              id="more-navigation-menu"
+              anchorEl={moreAnchor}
+              open={moreMenuOpen}
+              onClose={() => setMoreAnchor(null)}
+              MenuListProps={{ "aria-labelledby": "more-navigation-button" }}
+            >
+              {secondaryNavigation.map((item) => (
+                <MenuItem
+                  key={item.id}
+                  selected={activeView === item.id}
+                  onClick={() => {
+                    onNavigate(item.id);
+                    setMoreAnchor(null);
+                  }}
+                >
+                  {item.label}
+                </MenuItem>
+              ))}
+            </Menu>
           </Box>
 
           <Box

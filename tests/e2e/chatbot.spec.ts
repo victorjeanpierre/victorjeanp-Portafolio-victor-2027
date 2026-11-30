@@ -224,20 +224,122 @@ test("muestra la cinta de tecnologías en la página principal", async ({ page }
   expect(bounds?.width).toBeGreaterThan((viewport?.width ?? 0) * 0.75);
 });
 
+test("mantiene el titular sin subtítulo ni control de pausa", async ({ page }) => {
+  await expect(
+    page.getByText(
+      "En QA, cada idea se convierte en calidad verificable para APIs, web, aplicaciones móviles, accesibilidad, rendimiento y seguridad.",
+      { exact: true },
+    ),
+  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Pausar cambio" })).toHaveCount(0);
+});
+
 test("muestra los apartados de CV y certificaciones sin enlaces pendientes", async ({
   page,
 }) => {
   await page.getByRole("button", { name: "Cerrar chat", exact: true }).click();
-  await page.getByRole("tab", { name: "Mi CV", exact: true }).click();
+  await page.getByRole("button", { name: "Más", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Mi CV", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Mi CV", exact: true })).toBeVisible();
   await expect(page.getByText(/El archivo del CV todavía no se ha agregado/)).toBeVisible();
   await expect(page.getByRole("link", { name: /CV/i })).toHaveCount(0);
 
-  await page.getByRole("tab", { name: "Certificaciones", exact: true }).click();
+  await page.getByRole("button", { name: "Más", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Certificaciones", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Certificaciones y cursos", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByText(/Los documentos verificables se agregarán cuando estén disponibles/),
   ).toBeVisible();
+});
+
+test("mantiene la página sin desbordamiento horizontal en distintos anchos", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const views = [
+    "Experiencia",
+    "Especialidades",
+    "Formación",
+    "Certificaciones",
+    "Mi CV",
+    "Recomendaciones",
+    "Contacto",
+  ];
+  const viewIds: Record<string, string> = {
+    Experiencia: "experiencia",
+    Especialidades: "especialidades",
+    Formación: "formacion",
+    Certificaciones: "certificaciones",
+    "Mi CV": "cv",
+    Recomendaciones: "recomendaciones",
+    Contacto: "contacto",
+  };
+
+  for (const width of [320, 375, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(
+      dimensions.content,
+      `Desbordamiento horizontal con viewport de ${width}px`,
+    ).toBeLessThanOrEqual(dimensions.viewport);
+
+    if (width < 900) {
+      await expect(
+        page.getByRole("button", { name: "Abrir navegación" }),
+      ).toBeVisible();
+    } else {
+      await expect(
+        page.getByRole("navigation", { name: "Navegación por vistas" }),
+      ).toBeVisible();
+      await expect(page.getByRole("button", { name: "Más" })).toBeVisible();
+    }
+
+    for (const view of views) {
+      if (width < 900) {
+        await page.getByRole("button", { name: "Abrir navegación" }).click();
+        await page
+          .getByRole("navigation", { name: "Navegación móvil" })
+          .getByRole("button", { name: view, exact: true })
+          .click();
+      } else if (["Formación", "Certificaciones", "Mi CV"].includes(view)) {
+        await page.getByRole("button", { name: "Más" }).click();
+        await page.getByRole("menuitem", { name: view, exact: true }).click();
+      } else {
+        await page.getByRole("tab", { name: view, exact: true }).click();
+      }
+
+      await expect(page.locator(`#panel-${viewIds[view]}`)).toBeVisible();
+      const activeDimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        content: document.documentElement.scrollWidth,
+        overflowingElements: Array.from(document.querySelectorAll("body *"))
+          .map((element) => {
+            const rect = element.getBoundingClientRect();
+            return {
+              tag: element.tagName,
+              id: element.id,
+              className:
+                typeof element.className === "string" ? element.className : "",
+              right: Math.round(rect.right),
+              width: Math.round(rect.width),
+            };
+          })
+          .filter((element) => element.right > document.documentElement.clientWidth)
+          .slice(0, 5),
+      }));
+      expect(
+        activeDimensions.content,
+        `Desbordamiento en "${view}" con viewport de ${width}px: ${JSON.stringify(
+          activeDimensions.overflowingElements,
+        )}`,
+      ).toBeLessThanOrEqual(activeDimensions.viewport);
+    }
+  }
 });

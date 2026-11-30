@@ -95,6 +95,8 @@ export function SiteHeader({ activeView, onNavigate }: SiteHeaderProps) {
             <Tabs
               value={activeView}
               onChange={(_, view: PortfolioView) => onNavigate(view)}
+              variant="scrollable"
+              scrollButtons="auto"
               selectionFollowsFocus={false}
               aria-label="Pestañas del portafolio"
               textColor="primary"

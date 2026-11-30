@@ -69,6 +69,28 @@ Edita el arreglo `recommendations` en `src/data/portfolio.ts`. Usa el siguiente 
 - Si una persona no desea publicar su LinkedIn, elimina la propiedad `linkedInUrl`.
 - No publiques una recomendación como real si no existe confirmación directa de quien la escribió.
 
+## CV y documentos de certificación
+
+El apartado **Mi CV** está preparado, pero no presenta enlaces hasta que se agregue el PDF. La opción predeterminada es alojarlo como archivo estático para que no se descargue durante la carga normal de la página:
+
+1. Copia el documento actualizado a `public/cv/CV-Victor-Curipaco.pdf`.
+2. En `src/sections/CurriculumSection.tsx`, reemplaza el aviso de archivo pendiente por enlaces al PDF:
+
+   ```tsx
+   <Button component="a" href="/cv/CV-Victor-Curipaco.pdf" target="_blank">
+     Ver CV
+   </Button>
+   <Button
+     component="a"
+     href="/cv/CV-Victor-Curipaco.pdf"
+     download="CV-Victor-Curipaco.pdf"
+   >
+     Descargar CV
+   </Button>
+   ```
+
+Para compartir documentos de certificaciones, guárdalos en `public/certifications/` con nombres claros y agrega un enlace de visualización/descarga en `src/sections/CertificationsSection.tsx`. También se pueden enlazar documentos en Drive si tienen permiso de acceso público; evita incluir datos personales que no quieras publicar.
+
 ## Envío de mensajes y chatbot
 
 El proyecto incluye funciones serverless en `api/` para enviar el formulario mediante Resend y responder preguntas del chatbot. Despliega el proyecto en Vercel y configura estas variables en **Project Settings → Environment Variables**:

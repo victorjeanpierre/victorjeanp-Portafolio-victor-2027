@@ -223,3 +223,21 @@ test("muestra la cinta de tecnologías en la página principal", async ({ page }
   const viewport = page.viewportSize();
   expect(bounds?.width).toBeGreaterThan((viewport?.width ?? 0) * 0.75);
 });
+
+test("muestra los apartados de CV y certificaciones sin enlaces pendientes", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Cerrar chat", exact: true }).click();
+  await page.getByRole("tab", { name: "Mi CV", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Mi CV", exact: true })).toBeVisible();
+  await expect(page.getByText(/El archivo del CV todavía no se ha agregado/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /CV/i })).toHaveCount(0);
+
+  await page.getByRole("tab", { name: "Certificaciones", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Certificaciones y cursos", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Los documentos verificables se agregarán cuando estén disponibles/),
+  ).toBeVisible();
+});

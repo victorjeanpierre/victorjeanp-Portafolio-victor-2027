@@ -6,6 +6,7 @@ import {
   DevicesOutlined,
   FactCheckOutlined,
   FormatQuoteOutlined,
+  DescriptionOutlined,
   MenuBookOutlined,
   SchoolOutlined,
   TimelineOutlined,
@@ -18,6 +19,8 @@ type IllustrationKind =
   | "experience"
   | "expertise"
   | "education"
+  | "certifications"
+  | "curriculum"
   | "recommendations"
   | "contact";
 
@@ -39,6 +42,13 @@ const illustrations: Record<
     primary: <SchoolOutlined />,
     first: <MenuBookOutlined />,
     second: <WorkspacePremiumOutlined />,
+  },
+  certifications: {
+    primary: <WorkspacePremiumOutlined />,
+    first: <SchoolOutlined />,
+  },
+  curriculum: {
+    primary: <DescriptionOutlined />,
   },
   recommendations: {
     primary: <FormatQuoteOutlined />,

@@ -4,10 +4,9 @@ import { Box, Button, Stack, Typography, useMediaQuery } from "@mui/material";
 
 const qaEndings = [
   "crearlo",
+  "automatizarlo",
   "programarlo",
   "validarlo",
-  "automatizarlo",
-  "probarlo",
   "asegurarlo",
 ];
 

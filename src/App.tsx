@@ -6,6 +6,8 @@ import { navigation, type PortfolioView } from "./data/portfolio";
 import { EducationSection } from "./sections/EducationSection";
 import { ExperienceSection } from "./sections/ExperienceSection";
 import { ExpertiseSection } from "./sections/ExpertiseSection";
+import { CertificationsSection } from "./sections/CertificationsSection";
+import { CurriculumSection } from "./sections/CurriculumSection";
 import { HeroSection } from "./sections/HeroSection";
 import { RecommendationsSection } from "./sections/RecommendationsSection";
 
@@ -36,6 +38,12 @@ export default function App() {
       break;
     case "formacion":
       activeContent = <EducationSection />;
+      break;
+    case "certificaciones":
+      activeContent = <CertificationsSection />;
+      break;
+    case "cv":
+      activeContent = <CurriculumSection />;
       break;
     case "recomendaciones":
       activeContent = <RecommendationsSection />;

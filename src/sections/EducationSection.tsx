@@ -1,6 +1,6 @@
-import { SchoolOutlined, WorkspacePremiumOutlined } from "@mui/icons-material";
+import { SchoolOutlined } from "@mui/icons-material";
 import { Box, Card, CardContent, Container, Grid, Stack, Typography } from "@mui/material";
-import { certifications, education } from "../data/portfolio";
+import { education } from "../data/portfolio";
 import { PageIllustration } from "../components/PageIllustration";
 import { SectionHeading } from "../components/SectionHeading";
 
@@ -54,32 +54,6 @@ export function EducationSection() {
             </Grid>
           ))}
         </Grid>
-        <Box sx={{ mt: { xs: 5, md: 6 } }}>
-          <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mb: 2.5 }}>
-            <WorkspacePremiumOutlined color="secondary" aria-hidden="true" />
-            <Typography component="h3" variant="h3" sx={{ fontSize: { xs: 23, md: 28 } }}>
-              Certificaciones y cursos
-            </Typography>
-          </Stack>
-          <Card component="article" sx={{ borderRadius: 2 }}>
-            <CardContent sx={{ p: { xs: 2.5, md: 3.5 } }}>
-              <Box
-                component="ul"
-                sx={{
-                  pl: 2.5,
-                  m: 0,
-                  color: "text.secondary",
-                  "& li": { pl: 0.5, mb: 1.25, lineHeight: 1.6 },
-                  "& li:last-child": { mb: 0 },
-                }}
-              >
-                {certifications.map((certification) => (
-                  <li key={certification}>{certification}</li>
-                ))}
-              </Box>
-            </CardContent>
-          </Card>
-        </Box>
       </Container>
     </Box>
   );

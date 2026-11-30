@@ -42,6 +42,8 @@ export const navigation = [
   { id: "experiencia", label: "Experiencia" },
   { id: "especialidades", label: "Especialidades" },
   { id: "formacion", label: "Formación" },
+  { id: "certificaciones", label: "Certificaciones" },
+  { id: "cv", label: "Mi CV" },
   { id: "recomendaciones", label: "Recomendaciones" },
   { id: "contacto", label: "Contacto" },
 ] as const;

@@ -7,6 +7,7 @@ import { EducationSection } from "./sections/EducationSection";
 import { ExperienceSection } from "./sections/ExperienceSection";
 import { ExpertiseSection } from "./sections/ExpertiseSection";
 import { HeroSection } from "./sections/HeroSection";
+import { RecommendationsSection } from "./sections/RecommendationsSection";
 
 const LazyContactSection = lazy(async () => {
   const module = await import("./sections/ContactSection");
@@ -35,6 +36,9 @@ export default function App() {
       break;
     case "formacion":
       activeContent = <EducationSection />;
+      break;
+    case "recomendaciones":
+      activeContent = <RecommendationsSection />;
       break;
     case "contacto":
       activeContent = <LazyContactSection />;

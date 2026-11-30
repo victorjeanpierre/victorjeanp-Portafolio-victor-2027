@@ -2,6 +2,18 @@
 
 Portafolio profesional de QA Automation Engineer desarrollado con React, TypeScript, Vite y Material UI.
 
+## Derechos de autor
+
+© 2026 Victor Jean Pierre Curipaco Marquez. Todos los derechos reservados.
+
+El repositorio es público únicamente para exhibición del trabajo realizado. Publicarlo
+en GitHub no convierte el código, diseño, textos o recursos originales en software
+de uso libre. Consulta el archivo [LICENSE](LICENSE) antes de copiar, modificar,
+distribuir o reutilizar el proyecto.
+
+Las bibliotecas, tipografías, iconos e imágenes de terceros conservan las licencias
+de sus respectivos titulares.
+
 La navegación principal usa pestañas accesibles de Material UI para mostrar una vista a la vez. En escritorio se puede recorrer con las flechas y activar con Enter o Espacio; en móvil hay un menú de navegación. La ilustración molecular es decorativa y desactiva su movimiento cuando el sistema solicita reducir animaciones.
 
 ## Requisitos

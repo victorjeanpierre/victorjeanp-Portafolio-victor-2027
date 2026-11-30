@@ -6,7 +6,7 @@ export function SiteFooter() {
     <Box component="footer" sx={{ borderTop: "1px solid", borderColor: "divider", py: 3 }}>
       <Container maxWidth="lg">
         <Typography variant="body2" color="text.secondary">
-          © {new Date().getFullYear()} {profile.shortName} · Portafolio profesional
+          © {new Date().getFullYear()} {profile.shortName} · Todos los derechos reservados
         </Typography>
       </Container>
     </Box>

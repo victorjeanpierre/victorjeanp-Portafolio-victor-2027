@@ -208,3 +208,18 @@ test("muestra las recomendaciones como ejemplos ilustrativos", async ({ page }) 
   ).toBeVisible();
   await expect(page.getByText("Ejemplo ilustrativo", { exact: true })).toHaveCount(2);
 });
+
+test("muestra la cinta de tecnologías en la página principal", async ({ page }) => {
+  await page.getByRole("button", { name: "Cerrar chat", exact: true }).click();
+
+  const technologyStrip = page.getByRole("region", {
+    name: "Tecnologías utilizadas",
+    exact: true,
+  });
+  await expect(technologyStrip).toBeVisible();
+  await expect(page.getByText("TypeScript", { exact: true }).first()).toBeVisible();
+
+  const bounds = await technologyStrip.boundingBox();
+  const viewport = page.viewportSize();
+  expect(bounds?.width).toBeGreaterThan((viewport?.width ?? 0) * 0.75);
+});

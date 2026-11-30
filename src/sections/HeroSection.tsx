@@ -6,6 +6,21 @@ import {
   TuneOutlined,
 } from "@mui/icons-material";
 import { Box, Button, Container, Stack, Typography } from "@mui/material";
+import type { ReactNode } from "react";
+import {
+  SiAppium,
+  SiJirasoftware,
+  SiJavascript,
+  SiMysql,
+  SiNodedotjs,
+  SiOpenjdk,
+  SiPostgresql,
+  SiPostman,
+  SiPython,
+  SiReact,
+  SiSelenium,
+  SiTypescript,
+} from "react-icons/si";
 import { MoleculeBackground } from "../components/MoleculeBackground";
 import { MoleculeGraphic } from "../components/MoleculeGraphic";
 import { QaTagline } from "../components/QaTagline";
@@ -15,6 +30,29 @@ const focusPoints = [
   { icon: <FactCheckOutlined />, label: "Cobertura con intención" },
   { icon: <ShieldOutlined />, label: "Riesgo visible y controlado" },
   { icon: <TuneOutlined />, label: "Automatización mantenible" },
+];
+
+interface TechnologyLogo {
+  label: string;
+  image?: string;
+  icon?: ReactNode;
+}
+
+const technologyLogos: TechnologyLogo[] = [
+  { label: "Playwright", image: "/images/brands/playwright.svg" },
+  { label: "Oracle", image: "/images/brands/oracle.svg" },
+  { label: "TypeScript", icon: <SiTypescript /> },
+  { label: "JavaScript", icon: <SiJavascript /> },
+  { label: "React", icon: <SiReact /> },
+  { label: "Node.js", icon: <SiNodedotjs /> },
+  { label: "Python", icon: <SiPython /> },
+  { label: "Java", icon: <SiOpenjdk /> },
+  { label: "Postman", icon: <SiPostman /> },
+  { label: "Selenium", icon: <SiSelenium /> },
+  { label: "Appium", icon: <SiAppium /> },
+  { label: "MySQL", icon: <SiMysql /> },
+  { label: "PostgreSQL", icon: <SiPostgresql /> },
+  { label: "Jira", icon: <SiJirasoftware /> },
 ];
 
 interface HeroSectionProps {
@@ -182,11 +220,102 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           </Box>
         </Box>
 
+        <Box
+          role="region"
+          aria-label="Tecnologías utilizadas"
+          sx={{
+            mt: { xs: 2.5, md: 3 },
+            pt: 1.25,
+            borderTop: "1px solid rgba(255,255,255,0.12)",
+            overflow: "hidden",
+          }}
+        >
+          <Box
+            aria-hidden="true"
+            sx={{
+              display: "flex",
+              width: "max-content",
+              alignItems: "center",
+              animation: "technology-marquee 32s linear infinite",
+              "@keyframes technology-marquee": {
+                from: { transform: "translateX(0)" },
+                to: { transform: "translateX(-50%)" },
+              },
+              "&:hover": { animationPlayState: "paused" },
+              "@media (prefers-reduced-motion: reduce)": {
+                animation: "none",
+              },
+            }}
+          >
+            {[0, 1].map((copy) => (
+              <Stack
+                key={copy}
+                direction="row"
+                spacing={{ xs: 3, sm: 4.5 }}
+                alignItems="center"
+                sx={{ px: { xs: 1.5, sm: 2.25 } }}
+              >
+                {technologyLogos.map((technology) => (
+                  <Stack
+                    key={`${copy}-${technology.label}`}
+                    direction="row"
+                    spacing={1}
+                    alignItems="center"
+                    sx={{
+                      flexShrink: 0,
+                      minHeight: 28,
+                      color: "rgba(255,255,255,0.72)",
+                    }}
+                  >
+                    {technology.image ? (
+                      <Box
+                        component="img"
+                        src={technology.image}
+                        alt=""
+                        sx={{
+                          width: "auto",
+                          height: 22,
+                          maxWidth: 90,
+                          objectFit: "contain",
+                          filter: "grayscale(1) brightness(1.9)",
+                          opacity: 0.9,
+                        }}
+                      />
+                    ) : (
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          fontSize: 21,
+                          lineHeight: 1,
+                        }}
+                      >
+                        {technology.icon}
+                      </Box>
+                    )}
+                    <Typography
+                      component="span"
+                      sx={{
+                        fontSize: 13,
+                        fontWeight: 700,
+                        letterSpacing: "0.025em",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {technology.label}
+                    </Typography>
+                  </Stack>
+                ))}
+              </Stack>
+            ))}
+          </Box>
+        </Box>
+
         <Stack
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1.5, sm: 4 }}
           sx={{
-            mt: { xs: 7, md: 9 },
+            mt: { xs: 2.5, md: 3 },
             pt: 2.5,
             borderTop: "1px solid rgba(255,255,255,0.2)",
             maxWidth: 840,
@@ -203,6 +332,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
             </Stack>
           ))}
         </Stack>
+
       </Container>
     </Box>
   );
